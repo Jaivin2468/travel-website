@@ -9,6 +9,7 @@ import Destinations from './pages/Destinations'
 import DestinationDetail from './pages/DestinationDetail'
 import HotelDetail from './pages/HotelDetail'
 import Admin from './pages/Admin'
+import PlanTrip from './pages/PlanTrip'
 
 export default function App() {
     return (
@@ -23,6 +24,7 @@ export default function App() {
                     <Route path='/destinations/:id' element={<DestinationDetail />} />
                     <Route path='/hotels/:id' element={<HotelDetail />} />
                     <Route path='/profile' element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+                    <Route path='/plan' element={<ProtectedRoute><PlanTrip /></ProtectedRoute>} />
                     <Route path='/admin' element={<ProtectedRoute adminOnly><Admin /></ProtectedRoute>} />
                 </Routes>
             </main>

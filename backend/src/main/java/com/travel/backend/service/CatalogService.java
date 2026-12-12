@@ -18,6 +18,7 @@ public class CatalogService {
     private final PlaceRepository places;
     private final HotelRepository hotels;
     private final RoomRepository rooms;
+    private final PackingRuleRepository packingRules;
 
     // ---------- helpers ----------
     private static ResponseStatusException notFound(String what) {
@@ -70,6 +71,7 @@ public class CatalogService {
         hotels.deleteByDestinationId(id);
         places.deleteByDestinationId(id);
         climates.deleteByDestinationId(id);
+        packingRules.deleteByDestinationId(id);
         destinations.delete(d);
     }
 

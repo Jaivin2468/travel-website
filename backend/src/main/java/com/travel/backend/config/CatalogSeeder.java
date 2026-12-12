@@ -8,7 +8,9 @@ import com.travel.backend.repository.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
+import org.springframework.core.annotation.Order;
 
+@Order(1)
 @Component
 @RequiredArgsConstructor
 public class CatalogSeeder implements CommandLineRunner {

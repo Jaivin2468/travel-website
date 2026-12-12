@@ -26,6 +26,7 @@ export default function CrudTable({ title, loadUrl, createUrl, updateUrl, delete
             fields.map((f) => {
                 let value = form[f.name]
                 if (f.type === 'number' || f.numeric) value = value === '' || value === null ? null : Number(value)
+                if (f.type === 'select' && value === '') value = null
                 return [f.name, value]
             }),
         )
@@ -74,7 +75,7 @@ export default function CrudTable({ title, loadUrl, createUrl, updateUrl, delete
             return (
                 <select className={inputClass} value={value} required={!f.optional}
                         onChange={(e) => setValue(f.name, e.target.value)}>
-                    <option value=''>Select</option>
+                    <option value=''>{f.emptyLabel || 'Select'}</option>
                     {f.options.map((o) => (
                         <option key={o.value} value={o.value}>{o.label}</option>
                     ))}
@@ -85,7 +86,10 @@ export default function CrudTable({ title, loadUrl, createUrl, updateUrl, delete
             return <input type='checkbox' className='ml-2' checked={value} onChange={(e) => setValue(f.name, e.target.checked)} />
         }
         if (f.type === 'textarea') {
-            return <textarea className={inputClass} rows='2' value={value} onChange={(e) => setValue(f.name, e.target.value)} />
+            return (
+                <textarea className={inputClass} rows='2' value={value} required={!f.optional}
+                          onChange={(e) => setValue(f.name, e.target.value)} />
+            )
         }
         return (
             <input className={inputClass} type={f.type === 'number' ? 'number' : 'text'} step='any'

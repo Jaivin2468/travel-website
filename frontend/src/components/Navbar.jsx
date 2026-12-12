@@ -16,6 +16,7 @@ export default function Navbar() {
                 <div className='flex items-center gap-6'>
                     <Link to='/' className='font-bold text-xl'>TravelWise</Link>
                     <Link to='/destinations' className='hover:underline'>Destinations</Link>
+                    {user && <Link to='/plan' className='hover:underline'>Plan a trip</Link>}
                     {user?.role === 'ADMIN' && <Link to='/admin' className='hover:underline'>Admin</Link>}
                 </div>
                 <div className='flex items-center gap-4'>

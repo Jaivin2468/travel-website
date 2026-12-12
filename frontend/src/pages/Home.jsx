@@ -9,13 +9,16 @@ export default function Home() {
             <p className='mt-4 text-gray-600'>
                 Get destination suggestions based on the weather and what you can comfortably handle.
             </p>
-            {user ? (
-                <p className='mt-8 text-gray-500'>Trip search arrives in Phase 3.</p>
-            ) : (
-                <Link to='/register' className='inline-block mt-8 bg-sky-700 text-white px-6 py-2 rounded'>
-                    Get started
+            <div className='mt-8 flex justify-center gap-4'>
+                {user ? (
+                    <Link to='/plan' className='bg-sky-700 text-white px-6 py-2 rounded'>Plan a trip</Link>
+                ) : (
+                    <Link to='/register' className='bg-sky-700 text-white px-6 py-2 rounded'>Get started</Link>
+                )}
+                <Link to='/destinations' className='border border-sky-700 text-sky-700 px-6 py-2 rounded'>
+                    Browse destinations
                 </Link>
-            )}
+            </div>
         </div>
     )
 }

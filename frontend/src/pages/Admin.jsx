@@ -6,8 +6,10 @@ import { label } from '../utils/format'
 
 const categories = ['LANDMARK', 'MUSEUM', 'MALL', 'BEACH', 'PARK', 'DESERT', 'THEME_PARK', 'MARKET', 'MOUNTAIN', 'TEMPLE', 'ADVENTURE']
 const times = ['MORNING', 'AFTERNOON', 'EVENING', 'NIGHT', 'ANYTIME']
+const kinds = ['WEAR', 'CARRY', 'AVOID']
+const metrics = ['ALWAYS', 'HIGH', 'LOW', 'HUMIDITY', 'RAIN', 'PLACE_CATEGORY']
 const asOptions = (list) => list.map((v) => ({ value: v, label: label(v) }))
-const tabs = ['Destinations', 'Places', 'Hotels', 'Rooms', 'Climate']
+const tabs = ['Destinations', 'Places', 'Hotels', 'Rooms', 'Climate', 'Packing rules']
 
 export default function Admin() {
     const [tab, setTab] = useState('Destinations')
@@ -72,6 +74,16 @@ export default function Admin() {
         { name: 'avgHumidity', label: 'Humidity (%)', type: 'number' },
     ]
 
+    const packingFields = [
+        { name: 'destinationId', label: 'Destination', type: 'select', numeric: true, optional: true, emptyLabel: 'All destinations', options: destOptions },
+        { name: 'kind', label: 'Type', type: 'select', options: asOptions(kinds) },
+        { name: 'metric', label: 'Applies when', type: 'select', options: asOptions(metrics) },
+        { name: 'minValue', label: 'Minimum value', type: 'number', optional: true },
+        { name: 'maxValue', label: 'Maximum value', type: 'number', optional: true },
+        { name: 'placeCategory', label: 'Place category', type: 'select', optional: true, emptyLabel: 'Not needed', options: asOptions(categories) },
+        { name: 'text', label: 'Advice text', type: 'textarea' },
+    ]
+
     return (
         <div>
             <h2 className='text-2xl font-bold mb-4'>Admin panel</h2>
@@ -133,6 +145,19 @@ export default function Admin() {
                                    createUrl={`/admin/destinations/${destId}/climate`}
                                    deleteUrl={(id) => `/admin/climate/${id}`} fields={climateFields} />
                     )}
+                </div>
+            )}
+
+            {tab === 'Packing rules' && (
+                <div>
+                    <p className='text-sm text-gray-600 mb-3'>
+                        High is the hottest feels-like temperature of the trip, Low is the coldest night, Humidity is the average percent,
+                        and Rain is the highest chance of rain. Leave minimum or maximum empty to ignore that limit.
+                        For Place category rules, choose the category.
+                    </p>
+                    <CrudTable title='packing rule' loadUrl='/admin/packing-rules' createUrl='/admin/packing-rules'
+                               updateUrl={(id) => `/admin/packing-rules/${id}`} deleteUrl={(id) => `/admin/packing-rules/${id}`}
+                               fields={packingFields} />
                 </div>
             )}
         </div>
