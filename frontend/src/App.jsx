@@ -5,19 +5,27 @@ import Home from './pages/Home'
 import Login from './pages/Login'
 import Register from './pages/Register'
 import Profile from './pages/Profile'
+import Destinations from './pages/Destinations'
+import DestinationDetail from './pages/DestinationDetail'
+import HotelDetail from './pages/HotelDetail'
+import Admin from './pages/Admin'
 
 export default function App() {
-  return (
-      <>
-        <Navbar />
-        <main className='max-w-5xl mx-auto p-6'>
-          <Routes>
-            <Route path='/' element={<Home />} />
-            <Route path='/login' element={<Login />} />
-            <Route path='/register' element={<Register />} />
-            <Route path='/profile' element={<ProtectedRoute><Profile /></ProtectedRoute>} />
-          </Routes>
-        </main>
-      </>
-  )
+    return (
+        <>
+            <Navbar />
+            <main className='max-w-5xl mx-auto p-6'>
+                <Routes>
+                    <Route path='/' element={<Home />} />
+                    <Route path='/login' element={<Login />} />
+                    <Route path='/register' element={<Register />} />
+                    <Route path='/destinations' element={<Destinations />} />
+                    <Route path='/destinations/:id' element={<DestinationDetail />} />
+                    <Route path='/hotels/:id' element={<HotelDetail />} />
+                    <Route path='/profile' element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+                    <Route path='/admin' element={<ProtectedRoute adminOnly><Admin /></ProtectedRoute>} />
+                </Routes>
+            </main>
+        </>
+    )
 }

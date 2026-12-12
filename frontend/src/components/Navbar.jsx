@@ -13,7 +13,11 @@ export default function Navbar() {
     return (
         <nav className='bg-sky-700 text-white'>
             <div className='max-w-5xl mx-auto flex items-center justify-between p-4'>
-                <Link to='/' className='font-bold text-xl'>TravelWise</Link>
+                <div className='flex items-center gap-6'>
+                    <Link to='/' className='font-bold text-xl'>TravelWise</Link>
+                    <Link to='/destinations' className='hover:underline'>Destinations</Link>
+                    {user?.role === 'ADMIN' && <Link to='/admin' className='hover:underline'>Admin</Link>}
+                </div>
                 <div className='flex items-center gap-4'>
                     {user ? (
                         <>
