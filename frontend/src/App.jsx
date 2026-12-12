@@ -1,14 +1,23 @@
-import { useEffect, useState } from 'react'
-import axios from 'axios'
+import { Route, Routes } from 'react-router-dom'
+import Navbar from './components/Navbar'
+import ProtectedRoute from './components/ProtectedRoute'
+import Home from './pages/Home'
+import Login from './pages/Login'
+import Register from './pages/Register'
+import Profile from './pages/Profile'
 
 export default function App() {
-  const [message, setMessage] = useState('Connecting...')
-
-  useEffect(() => {
-    axios.get('/api/hello')
-        .then(res => setMessage(res.data.message))
-        .catch(() => setMessage('Backend is not reachable'))
-  }, [])
-
-  return <h1 className="text-3xl font-bold p-8">{message}</h1>
+  return (
+      <>
+        <Navbar />
+        <main className='max-w-5xl mx-auto p-6'>
+          <Routes>
+            <Route path='/' element={<Home />} />
+            <Route path='/login' element={<Login />} />
+            <Route path='/register' element={<Register />} />
+            <Route path='/profile' element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+          </Routes>
+        </main>
+      </>
+  )
 }
