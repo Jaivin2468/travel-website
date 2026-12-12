@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import client, { errorMessage } from '../api/client'
+import HeartButton from '../components/HeartButton'
 import { inr, label, monthNames } from '../utils/format'
 
 export default function DestinationDetail() {
@@ -65,7 +66,10 @@ export default function DestinationDetail() {
                 <div className='grid gap-4 md:grid-cols-2'>
                     {places.map((p) => (
                         <div key={p.id} className='bg-white shadow rounded p-4'>
-                            <h4 className='font-semibold'>{p.name}</h4>
+                            <div className='flex justify-between items-start'>
+                                <h4 className='font-semibold'>{p.name}</h4>
+                                <HeartButton type='PLACE' id={p.id} />
+                            </div>
                             <p className='text-sm text-gray-600 mt-1'>{p.description}</p>
                             <div className='flex flex-wrap gap-2 mt-3 text-xs'>
                                 <span className='bg-sky-100 text-sky-800 px-2 py-1 rounded'>{label(p.category)}</span>
@@ -79,11 +83,19 @@ export default function DestinationDetail() {
             </section>
 
             <section>
-                <h3 className='text-xl font-semibold mb-2'>Hotels</h3>
+                <div className='flex justify-between items-center mb-2'>
+                    <h3 className='text-xl font-semibold'>Hotels</h3>
+                    <Link to={`/hotels?destinationId=${id}`} className='text-sky-700 underline text-sm'>
+                        Filter, map and compare hotels
+                    </Link>
+                </div>
                 <div className='grid gap-4 md:grid-cols-2'>
                     {hotels.map((h) => (
                         <Link key={h.id} to={`/hotels/${h.id}`} className='block bg-white shadow rounded p-4 hover:shadow-lg'>
-                            <h4 className='font-semibold'>{h.name}</h4>
+                            <div className='flex justify-between items-start'>
+                                <h4 className='font-semibold'>{h.name}</h4>
+                                <HeartButton type='HOTEL' id={h.id} />
+                            </div>
                             <p className='text-sm text-gray-600 mt-1'>{'★'.repeat(h.stars)} · rated {h.rating}</p>
                             <p className='text-sm mt-2'>From {h.startingPrice ? inr(h.startingPrice) : 'n/a'} per night</p>
                         </Link>

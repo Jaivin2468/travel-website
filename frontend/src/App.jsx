@@ -7,7 +7,10 @@ import Register from './pages/Register'
 import Profile from './pages/Profile'
 import Destinations from './pages/Destinations'
 import DestinationDetail from './pages/DestinationDetail'
+import Hotels from './pages/Hotels'
 import HotelDetail from './pages/HotelDetail'
+import Compare from './pages/Compare'
+import Wishlist from './pages/Wishlist'
 import Admin from './pages/Admin'
 import PlanTrip from './pages/PlanTrip'
 
@@ -22,9 +25,12 @@ export default function App() {
                     <Route path='/register' element={<Register />} />
                     <Route path='/destinations' element={<Destinations />} />
                     <Route path='/destinations/:id' element={<DestinationDetail />} />
+                    <Route path='/hotels' element={<Hotels />} />
                     <Route path='/hotels/:id' element={<HotelDetail />} />
+                    <Route path='/compare' element={<Compare />} />
                     <Route path='/profile' element={<ProtectedRoute><Profile /></ProtectedRoute>} />
                     <Route path='/plan' element={<ProtectedRoute><PlanTrip /></ProtectedRoute>} />
+                    <Route path='/wishlist' element={<ProtectedRoute><Wishlist /></ProtectedRoute>} />
                     <Route path='/admin' element={<ProtectedRoute adminOnly><Admin /></ProtectedRoute>} />
                 </Routes>
             </main>

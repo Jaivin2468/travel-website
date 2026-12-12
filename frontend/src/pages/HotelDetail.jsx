@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import client, { errorMessage } from '../api/client'
+import HeartButton from '../components/HeartButton'
+import MapView from '../components/MapView'
 import { inr } from '../utils/format'
 
 export default function HotelDetail() {
@@ -23,14 +25,26 @@ export default function HotelDetail() {
 
     return (
         <div className='space-y-6'>
-            <Link to={`/destinations/${hotel.destinationId}`} className='text-sky-700 underline text-sm'>Back to destination</Link>
+            <Link to={`/hotels?destinationId=${hotel.destinationId}`} className='text-sky-700 underline text-sm'>
+                Back to hotels
+            </Link>
             <div>
-                <h2 className='text-3xl font-bold text-sky-800'>{hotel.name}</h2>
+                <div className='flex items-center gap-3'>
+                    <h2 className='text-3xl font-bold text-sky-800'>{hotel.name}</h2>
+                    <HeartButton type='HOTEL' id={hotel.id} />
+                </div>
                 <p className='text-gray-600'>{'★'.repeat(hotel.stars)} · rated {hotel.rating}</p>
                 <p className='mt-2'>{hotel.description}</p>
                 <p className='text-sm mt-2'>Amenities: {hotel.amenities}</p>
                 <p className='text-sm'>Free cancellation up to {hotel.freeCancellationHours} hours before check-in</p>
             </div>
+
+            {hotel.latitude != null && hotel.longitude != null && (
+                <MapView height={260} points={[{
+                    id: hotel.id, kind: 'hotel', lat: hotel.latitude, lng: hotel.longitude,
+                    title: hotel.name, subtitle: hotel.address,
+                }]} />
+            )}
 
             <div>
                 <h3 className='text-xl font-semibold mb-2'>Rooms</h3>
