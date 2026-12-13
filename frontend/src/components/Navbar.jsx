@@ -19,6 +19,7 @@ export default function Navbar() {
                     <Link to='/hotels' className='hover:underline'>Hotels</Link>
                     {user && <Link to='/cabs' className='hover:underline'>Cabs</Link>}
                     {user && <Link to='/plan' className='hover:underline'>Plan a trip</Link>}
+                    {user && <Link to='/trips' className='hover:underline'>My trips</Link>}
                     {user && <Link to='/bookings' className='hover:underline'>My bookings</Link>}
                     {user && <Link to='/wishlist' className='hover:underline'>Wishlist</Link>}
                     {user?.role === 'ADMIN' && <Link to='/admin' className='hover:underline'>Admin</Link>}

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import client, { errorMessage } from '../api/client'
 import { useAuth } from '../context/AuthContext'
 import ToleranceFields from '../components/ToleranceFields'
@@ -86,6 +87,17 @@ export default function PlanTrip() {
             </form>
 
             <BestMonths destinationId={destinationId} tolerances={custom ? tolerances : null} />
+
+            {plan && (
+                <div className='mt-6'>
+                    <Link
+                        to={`/trips?destinationId=${plan.destination.id}&start=${plan.startDate}&end=${plan.endDate}`}
+                        className='inline-block bg-sky-700 text-white px-5 py-2 rounded'
+                    >
+                        Build a day-by-day itinerary for these dates
+                    </Link>
+                </div>
+            )}
 
             {plan && <TripResult plan={plan} />}
         </div>

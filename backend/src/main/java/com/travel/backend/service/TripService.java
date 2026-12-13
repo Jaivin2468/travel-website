@@ -88,14 +88,15 @@ public class TripService {
         }).toList();
     }
 
-    private List<RawDay> buildDays(Destination dest, LocalDate start, LocalDate end, LocalDate today, List<String> notes) {
+    public List<RawDay> buildDays(Destination dest, LocalDate start, LocalDate end, LocalDate today, List<String> notes) {
         LocalDate lastForecastDay = today.plusDays(FORECAST_DAYS - 1);
+        LocalDate forecastStart = start.isBefore(today) ? today : start;
         LocalDate forecastEnd = end.isAfter(lastForecastDay) ? lastForecastDay : end;
 
         Map<LocalDate, RawDay> live = Map.of();
         boolean forecastFailed = false;
-        if (dest.getLatitude() != null && dest.getLongitude() != null && !start.isAfter(forecastEnd)) {
-            live = weather.fetchDaily(dest.getLatitude(), dest.getLongitude(), start, forecastEnd);
+        if (dest.getLatitude() != null && dest.getLongitude() != null && !forecastStart.isAfter(forecastEnd)) {
+            live = weather.fetchDaily(dest.getLatitude(), dest.getLongitude(), forecastStart, forecastEnd);
             forecastFailed = live.isEmpty();
         }
 

@@ -12,6 +12,8 @@ import HotelDetail from './pages/HotelDetail'
 import Compare from './pages/Compare'
 import Wishlist from './pages/Wishlist'
 import PlanTrip from './pages/PlanTrip'
+import MyTrips from './pages/MyTrips'
+import Itinerary from './pages/Itinerary'
 import CabBooking from './pages/CabBooking'
 import Pay from './pages/Pay'
 import MyBookings from './pages/MyBookings'
@@ -34,6 +36,8 @@ export default function App() {
                     <Route path='/compare' element={<Compare />} />
                     <Route path='/profile' element={<ProtectedRoute><Profile /></ProtectedRoute>} />
                     <Route path='/plan' element={<ProtectedRoute><PlanTrip /></ProtectedRoute>} />
+                    <Route path='/trips' element={<ProtectedRoute><MyTrips /></ProtectedRoute>} />
+                    <Route path='/itinerary/:id' element={<ProtectedRoute><Itinerary /></ProtectedRoute>} />
                     <Route path='/wishlist' element={<ProtectedRoute><Wishlist /></ProtectedRoute>} />
                     <Route path='/cabs' element={<ProtectedRoute><CabBooking /></ProtectedRoute>} />
                     <Route path='/pay/:kind/:id' element={<ProtectedRoute><Pay /></ProtectedRoute>} />
