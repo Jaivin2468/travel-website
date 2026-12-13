@@ -11,8 +11,12 @@ import Hotels from './pages/Hotels'
 import HotelDetail from './pages/HotelDetail'
 import Compare from './pages/Compare'
 import Wishlist from './pages/Wishlist'
-import Admin from './pages/Admin'
 import PlanTrip from './pages/PlanTrip'
+import CabBooking from './pages/CabBooking'
+import Pay from './pages/Pay'
+import MyBookings from './pages/MyBookings'
+import Invoice from './pages/Invoice'
+import Admin from './pages/Admin'
 
 export default function App() {
     return (
@@ -31,6 +35,10 @@ export default function App() {
                     <Route path='/profile' element={<ProtectedRoute><Profile /></ProtectedRoute>} />
                     <Route path='/plan' element={<ProtectedRoute><PlanTrip /></ProtectedRoute>} />
                     <Route path='/wishlist' element={<ProtectedRoute><Wishlist /></ProtectedRoute>} />
+                    <Route path='/cabs' element={<ProtectedRoute><CabBooking /></ProtectedRoute>} />
+                    <Route path='/pay/:kind/:id' element={<ProtectedRoute><Pay /></ProtectedRoute>} />
+                    <Route path='/bookings' element={<ProtectedRoute><MyBookings /></ProtectedRoute>} />
+                    <Route path='/invoice/:kind/:id' element={<ProtectedRoute><Invoice /></ProtectedRoute>} />
                     <Route path='/admin' element={<ProtectedRoute adminOnly><Admin /></ProtectedRoute>} />
                 </Routes>
             </main>

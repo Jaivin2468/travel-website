@@ -1,15 +1,27 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import client, { errorMessage } from '../api/client'
 import HeartButton from '../components/HeartButton'
 import MapView from '../components/MapView'
+import { useAuth } from '../context/AuthContext'
 import { inr } from '../utils/format'
+import { buttonClass, inputClass } from '../utils/ui'
 
 export default function HotelDetail() {
     const { id } = useParams()
+    const { user } = useAuth()
+    const navigate = useNavigate()
     const [hotel, setHotel] = useState(null)
     const [rooms, setRooms] = useState([])
     const [error, setError] = useState('')
+
+    const [roomId, setRoomId] = useState('')
+    const [checkIn, setCheckIn] = useState('')
+    const [checkOut, setCheckOut] = useState('')
+    const [guests, setGuests] = useState(2)
+    const [roomCount, setRoomCount] = useState(1)
+    const [bookError, setBookError] = useState('')
+    const [busy, setBusy] = useState(false)
 
     useEffect(() => {
         Promise.all([client.get(`/hotels/${id}`), client.get(`/hotels/${id}/rooms`)])
@@ -22,6 +34,31 @@ export default function HotelDetail() {
 
     if (error) return <p className='text-red-600'>{error}</p>
     if (!hotel) return <p>Loading...</p>
+
+    const today = new Date().toISOString().slice(0, 10)
+    const room = rooms.find((r) => String(r.id) === String(roomId))
+    const nights = checkIn && checkOut ? Math.round((new Date(checkOut) - new Date(checkIn)) / 86400000) : 0
+    const total = room && nights > 0 ? room.pricePerNight * nights * roomCount : 0
+
+    const book = async (e) => {
+        e.preventDefault()
+        setBookError('')
+        setBusy(true)
+        try {
+            const res = await client.post('/bookings/hotel', {
+                roomId: Number(roomId),
+                checkIn,
+                checkOut,
+                guests: Number(guests),
+                rooms: Number(roomCount),
+            })
+            navigate(`/pay/hotel/${res.data.id}`)
+        } catch (err) {
+            setBookError(errorMessage(err))
+        } finally {
+            setBusy(false)
+        }
+    }
 
     return (
         <div className='space-y-6'>
@@ -36,7 +73,11 @@ export default function HotelDetail() {
                 <p className='text-gray-600'>{'★'.repeat(hotel.stars)} · rated {hotel.rating}</p>
                 <p className='mt-2'>{hotel.description}</p>
                 <p className='text-sm mt-2'>Amenities: {hotel.amenities}</p>
-                <p className='text-sm'>Free cancellation up to {hotel.freeCancellationHours} hours before check-in</p>
+                <p className='text-sm'>
+                    {hotel.freeCancellationHours > 0
+                        ? 'Free cancellation up to ' + hotel.freeCancellationHours + ' hours before check-in'
+                        : 'No free cancellation'}
+                </p>
             </div>
 
             {hotel.latitude != null && hotel.longitude != null && (
@@ -66,8 +107,57 @@ export default function HotelDetail() {
                     ))}
                     </tbody>
                 </table>
-                <p className='text-sm text-gray-500 mt-3'>Booking arrives in Phase 5.</p>
             </div>
+
+            <section className='bg-white shadow rounded p-5'>
+                <h3 className='text-xl font-semibold mb-3'>Book this hotel</h3>
+                {!user ? (
+                    <p className='text-sm'>
+                        <Link to='/login' className='text-sky-700 underline'>Log in</Link> to book a room.
+                    </p>
+                ) : (
+                    <form onSubmit={book} className='grid gap-4 md:grid-cols-2'>
+                        {bookError && <p className='text-red-600 text-sm md:col-span-2'>{bookError}</p>}
+                        <label className='text-sm md:col-span-2'>
+                            Room type
+                            <select className={inputClass} value={roomId} required onChange={(e) => setRoomId(e.target.value)}>
+                                <option value=''>Choose a room</option>
+                                {rooms.map((r) => (
+                                    <option key={r.id} value={r.id}>{r.roomType} - {inr(r.pricePerNight)} per night (up to {r.capacity} guests)</option>
+                                ))}
+                            </select>
+                        </label>
+                        <label className='text-sm'>
+                            Check-in
+                            <input className={inputClass} type='date' min={today} value={checkIn} required
+                                   onChange={(e) => setCheckIn(e.target.value)} />
+                        </label>
+                        <label className='text-sm'>
+                            Check-out
+                            <input className={inputClass} type='date' min={checkIn || today} value={checkOut} required
+                                   onChange={(e) => setCheckOut(e.target.value)} />
+                        </label>
+                        <label className='text-sm'>
+                            Guests
+                            <input className={inputClass} type='number' min='1' value={guests} required
+                                   onChange={(e) => setGuests(e.target.value)} />
+                        </label>
+                        <label className='text-sm'>
+                            Number of rooms
+                            <input className={inputClass} type='number' min='1' max='5' value={roomCount} required
+                                   onChange={(e) => setRoomCount(e.target.value)} />
+                        </label>
+                        {total > 0 && (
+                            <p className='md:col-span-2 text-lg font-semibold'>
+                                {nights} night(s) x {roomCount} room(s) = {inr(total)}
+                            </p>
+                        )}
+                        <div className='md:col-span-2'>
+                            <button className={buttonClass} disabled={busy}>{busy ? 'Please wait...' : 'Continue to payment'}</button>
+                        </div>
+                    </form>
+                )}
+            </section>
         </div>
     )
 }

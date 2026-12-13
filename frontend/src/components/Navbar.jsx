@@ -11,13 +11,15 @@ export default function Navbar() {
     }
 
     return (
-        <nav className='bg-sky-700 text-white'>
-            <div className='max-w-5xl mx-auto flex items-center justify-between p-4'>
-                <div className='flex flex-wrap items-center gap-6'>
+        <nav className='bg-sky-700 text-white print:hidden'>
+            <div className='max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3 p-4'>
+                <div className='flex flex-wrap items-center gap-5'>
                     <Link to='/' className='font-bold text-xl'>TravelWise</Link>
                     <Link to='/destinations' className='hover:underline'>Destinations</Link>
                     <Link to='/hotels' className='hover:underline'>Hotels</Link>
+                    {user && <Link to='/cabs' className='hover:underline'>Cabs</Link>}
                     {user && <Link to='/plan' className='hover:underline'>Plan a trip</Link>}
+                    {user && <Link to='/bookings' className='hover:underline'>My bookings</Link>}
                     {user && <Link to='/wishlist' className='hover:underline'>Wishlist</Link>}
                     {user?.role === 'ADMIN' && <Link to='/admin' className='hover:underline'>Admin</Link>}
                 </div>

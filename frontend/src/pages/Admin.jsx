@@ -1,15 +1,83 @@
 import { useEffect, useState } from 'react'
 import client from '../api/client'
 import CrudTable from '../components/CrudTable'
+import StatusBadge from '../components/StatusBadge'
 import { inputClass } from '../utils/ui'
-import { label } from '../utils/format'
+import { fmtDate, fmtDateTime, inr, label } from '../utils/format'
 
 const categories = ['LANDMARK', 'MUSEUM', 'MALL', 'BEACH', 'PARK', 'DESERT', 'THEME_PARK', 'MARKET', 'MOUNTAIN', 'TEMPLE', 'ADVENTURE']
 const times = ['MORNING', 'AFTERNOON', 'EVENING', 'NIGHT', 'ANYTIME']
 const kinds = ['WEAR', 'CARRY', 'AVOID']
 const metrics = ['ALWAYS', 'HIGH', 'LOW', 'HUMIDITY', 'RAIN', 'PLACE_CATEGORY']
 const asOptions = (list) => list.map((v) => ({ value: v, label: label(v) }))
-const tabs = ['Destinations', 'Places', 'Hotels', 'Rooms', 'Climate', 'Packing rules']
+const tabs = ['Destinations', 'Places', 'Hotels', 'Rooms', 'Climate', 'Packing rules', 'Bookings', 'Cab rates', 'Cab locations']
+
+function AllBookings() {
+    const [data, setData] = useState(null)
+
+    useEffect(() => {
+        client.get('/admin/bookings').then((res) => setData(res.data))
+    }, [])
+
+    if (!data) return <p>Loading...</p>
+    const th = 'p-2 text-left'
+
+    return (
+        <div className='space-y-8'>
+            <section>
+                <h3 className='text-xl font-semibold mb-2'>Hotel bookings ({data.hotels.length})</h3>
+                <div className='overflow-x-auto'>
+                    <table className='w-full text-sm bg-white shadow rounded'>
+                        <thead className='bg-gray-100'>
+                        <tr>
+                            <th className={th}>Reference</th><th className={th}>User</th><th className={th}>Hotel</th>
+                            <th className={th}>Dates</th><th className={th}>Amount</th><th className={th}>Status</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {data.hotels.map((b) => (
+                            <tr key={b.id} className='border-t'>
+                                <td className='p-2'>{b.reference}</td>
+                                <td className='p-2'>{b.userEmail}</td>
+                                <td className='p-2'>{b.hotelName} ({b.roomType})</td>
+                                <td className='p-2'>{fmtDate(b.checkIn)} to {fmtDate(b.checkOut)}</td>
+                                <td className='p-2'>{inr(b.totalAmount)}</td>
+                                <td className='p-2'><StatusBadge status={b.status} /></td>
+                            </tr>
+                        ))}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section>
+                <h3 className='text-xl font-semibold mb-2'>Cab bookings ({data.cabs.length})</h3>
+                <div className='overflow-x-auto'>
+                    <table className='w-full text-sm bg-white shadow rounded'>
+                        <thead className='bg-gray-100'>
+                        <tr>
+                            <th className={th}>Reference</th><th className={th}>User</th><th className={th}>Route</th>
+                            <th className={th}>Pickup</th><th className={th}>Amount</th><th className={th}>Status</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {data.cabs.map((b) => (
+                            <tr key={b.id} className='border-t'>
+                                <td className='p-2'>{b.reference}</td>
+                                <td className='p-2'>{b.userEmail}</td>
+                                <td className='p-2'>{b.pickupName} to {b.dropName}</td>
+                                <td className='p-2'>{fmtDateTime(b.pickupTime)}</td>
+                                <td className='p-2'>{inr(b.totalAmount)}</td>
+                                <td className='p-2'><StatusBadge status={b.status} /></td>
+                            </tr>
+                        ))}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    )
+}
 
 export default function Admin() {
     const [tab, setTab] = useState('Destinations')
@@ -82,6 +150,20 @@ export default function Admin() {
         { name: 'maxValue', label: 'Maximum value', type: 'number', optional: true },
         { name: 'placeCategory', label: 'Place category', type: 'select', optional: true, emptyLabel: 'Not needed', options: asOptions(categories) },
         { name: 'text', label: 'Advice text', type: 'textarea' },
+    ]
+
+    const cabRateFields = [
+        { name: 'name', label: 'Cab type' },
+        { name: 'capacity', label: 'Passengers', type: 'number' },
+        { name: 'baseFare', label: 'Base fare (INR)', type: 'number' },
+        { name: 'perKm', label: 'Rate per km (INR)', type: 'number' },
+    ]
+
+    const cabLocationFields = [
+        { name: 'destinationId', label: 'Destination', type: 'select', numeric: true, options: destOptions },
+        { name: 'name', label: 'Name' },
+        { name: 'latitude', label: 'Latitude', type: 'number' },
+        { name: 'longitude', label: 'Longitude', type: 'number' },
     ]
 
     return (
@@ -159,6 +241,20 @@ export default function Admin() {
                                updateUrl={(id) => `/admin/packing-rules/${id}`} deleteUrl={(id) => `/admin/packing-rules/${id}`}
                                fields={packingFields} />
                 </div>
+            )}
+
+            {tab === 'Bookings' && <AllBookings />}
+
+            {tab === 'Cab rates' && (
+                <CrudTable title='cab type' loadUrl='/admin/cab-rates' createUrl='/admin/cab-rates'
+                           updateUrl={(id) => `/admin/cab-rates/${id}`} deleteUrl={(id) => `/admin/cab-rates/${id}`}
+                           fields={cabRateFields} />
+            )}
+
+            {tab === 'Cab locations' && (
+                <CrudTable title='cab location' loadUrl='/admin/cab-locations' createUrl='/admin/cab-locations'
+                           updateUrl={(id) => `/admin/cab-locations/${id}`} deleteUrl={(id) => `/admin/cab-locations/${id}`}
+                           fields={cabLocationFields} />
             )}
         </div>
     )
