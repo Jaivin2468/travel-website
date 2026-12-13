@@ -1,5 +1,6 @@
 import { Route, Routes } from 'react-router-dom'
 import Navbar from './components/Navbar'
+import Footer from './components/Footer'
 import ProtectedRoute from './components/ProtectedRoute'
 import Home from './pages/Home'
 import Login from './pages/Login'
@@ -19,12 +20,13 @@ import Pay from './pages/Pay'
 import MyBookings from './pages/MyBookings'
 import Invoice from './pages/Invoice'
 import Admin from './pages/Admin'
+import NotFound from './pages/NotFound'
 
 export default function App() {
     return (
-        <>
+        <div className='min-h-screen flex flex-col'>
             <Navbar />
-            <main className='max-w-5xl mx-auto p-6'>
+            <main className='max-w-5xl w-full mx-auto p-6 flex-1'>
                 <Routes>
                     <Route path='/' element={<Home />} />
                     <Route path='/login' element={<Login />} />
@@ -44,8 +46,10 @@ export default function App() {
                     <Route path='/bookings' element={<ProtectedRoute><MyBookings /></ProtectedRoute>} />
                     <Route path='/invoice/:kind/:id' element={<ProtectedRoute><Invoice /></ProtectedRoute>} />
                     <Route path='/admin' element={<ProtectedRoute adminOnly><Admin /></ProtectedRoute>} />
+                    <Route path='*' element={<NotFound />} />
                 </Routes>
             </main>
-        </>
+            <Footer />
+        </div>
     )
 }
